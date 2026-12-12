@@ -1,0 +1,15 @@
+{#
+    Trang quản trị xử lý sự cố do app.prevention() render.
+#}{% extends 'base.html' %}{% block body %}<section class="panel"><h2>Account response</h2><p>Only USER01 and USER02 may be modified. ADMIN is protected. Account locking affects new logins; existing sessions are not terminated.</p>{#
+    Gửi POST tới app.action(), có CSRF và xác nhận bắt buộc.
+#}<form class="response" method="post"><input type="hidden" name="csrf" value="{{csrf}}">{#
+    Danh sách tài khoản thử nghiệm được hiển thị từ Oracle.
+#}<label>Account<select name="user" required>{% for u in users if u.username in ['USER01','USER02'] %}<option value="{{u.username}}">{{u.username}} ({{u.account_status}})</option>{% endfor %}</select></label>{#
+    Chọn nghiệp vụ xử lý mà backend hỗ trợ.
+#}<label>Operation<select name="action"><option value="lock">Lock account</option><option value="unlock">Unlock account</option><option value="revoke">Revoke lab table privilege</option></select></label>{#
+    Chọn quyền đối tượng cho nghiệp vụ thu hồi.
+#}<label>Privilege (revoke only)<select name="priv">{% for p in ['SELECT','INSERT','UPDATE','DELETE'] %}<option>{{p}}</option>{% endfor %}</select></label>{#
+    Có thể liên kết hành động với một cảnh báo đang mở.
+#}<label>Related alert (optional)<select name="alert_id"><option value="">None</option>{% for a in alerts %}<option value="{{a.id}}">#{{a.id}} / {{a.username}} / {{a.rule}}</option>{% endfor %}</select></label>{#
+    Xác nhận của quản trị viên trước khi backend thực hiện.
+#}<label class="check"><input type="checkbox" name="confirm" value="yes" required> I confirm this action on the selected lab account.</label><button>Apply response</button></form></section>{% endblock %}

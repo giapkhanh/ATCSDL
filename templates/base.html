@@ -1,0 +1,18 @@
+{#
+    Khung giao diện dùng chung: nạp Bootstrap, CSS riêng và Chart.js.
+#}<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{title}} | ATCSDL</title><link rel="stylesheet" href="{{url_for('static',filename='vendor/bootstrap.min.css')}}"><link rel="stylesheet" href="{{url_for('static',filename='style.css')}}"><script src="{{url_for('static',filename='vendor/chart.umd.min.js')}}"></script></head><body>
+{#
+    Thanh điều hướng bên trái; các URL được tạo bằng url_for của Flask.
+#}<aside><div class="brand"><span class="mark">◈</span><div>ATCSDL<small>ORACLE SECURITY MONITOR</small></div></div><nav>
+{#
+    Danh sách route tương ứng với các module của hệ thống.
+#}{% for endpoint,label,symbol in [('dashboard','Overview','▦'),('database','Database','◉'),('activity','Activity monitoring','≋'),('rules_page','Detection rules','◇'),('alerts','Security alerts','!'),('prevention','Attack prevention','⊘'),('incidents','Incident history','◷'),('reports','Reports','⇩')] %}
+<a class="{{'active' if request.endpoint==endpoint else ''}}" href="{{url_for(endpoint)}}"><span>{{symbol}}</span>{{label}}</a>{% endfor %}</nav>{#
+    Form đăng xuất gửi POST kèm token CSRF.
+#}<div class="foot">LOCAL LAB · FREEPDB1<br><small>Authorized administrators only</small><form method="post" action="{{url_for('logout')}}"><input type="hidden" name="csrf" value="{{csrf}}"><button class="secondary">Sign out</button></form></div></aside>
+{#
+    Nội dung chính: tiêu đề trang và trạng thái collector.
+#}<main><header><div><small>RDBMS SECURITY / CONTROL CENTER</small><h1>{{title}}</h1></div><div class="status {{'bad' if health.error else ''}}">{{'Collector error' if health.error else 'Last sync: '+health.last}}</div></header>
+{#
+    Hiển thị lỗi Oracle/collector, thông báo flash và nội dung template con.
+#}{% if health.error %}<div class="notice">{{health.error}}</div>{% endif %}{% for m in get_flashed_messages() %}<div class="notice">{{m}}</div>{% endfor %}{% block body %}{% endblock %}</main></body></html>

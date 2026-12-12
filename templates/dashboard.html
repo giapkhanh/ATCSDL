@@ -1,0 +1,34 @@
+{#
+    Dashboard kế thừa khung base.html; app.dashboard() cung cấp counts, timeline, distribution, recent.
+#}{% extends 'base.html' %}
+{% block body %}
+<p class="subtitle">Oracle audit telemetry and lab security posture.</p>
+{#
+    Lặp qua các cặp tên chỉ số và giá trị để tạo thẻ thống kê.
+#}<div class="metrics">{% for label,n in counts %}<article><small>{{label}}</small><strong>{{n}}</strong></article>{% endfor %}</div>
+{#
+    Chỉ tạo canvas khi có dữ liệu từ SQLite.
+#}<div class="charts">
+<section class="panel"><h2>Activity over time (UTC)</h2>{% if timeline %}<div class="chart-wrap"><canvas id="timeline"></canvas></div>{% else %}<p>No audit events yet.</p>{% endif %}</section>
+<section class="panel"><h2>Alert distribution</h2>{% if distribution %}<div class="chart-wrap"><canvas id="distribution"></canvas></div>{% else %}<p>No alerts yet.</p>{% endif %}</section></div>
+{#
+    Hiển thị các cảnh báo gần nhất; rules cung cấp mức độ và tên luật.
+#}<section class="panel"><h2>Recent security alerts</h2><div class="scroll"><table><thead><tr><th>Rule</th><th>Account</th><th>Severity</th><th>Time (UTC)</th><th>Status</th></tr></thead><tbody>{% for r in recent %}<tr><td>{{r.rule}} · {{rules[r.rule][0]}}</td><td>{{r.username}}</td><td><span class="pill {{rules[r.rule][1]|lower}}">{{rules[r.rule][1]}}</span></td><td>{{r.event_time}}</td><td>{{r.status}}</td></tr>{% else %}<tr><td colspan="5">No alerts detected.</td></tr>{% endfor %}</tbody></table></div></section>
+{#
+    JavaScript chạy ở trình duyệt, dùng dữ liệu do Flask render vào trang.
+#}<script>
+if (window.Chart) {
+ Chart.defaults.color='#a5b4ca';
+ Chart.defaults.borderColor='#2a3a51';
+{#
+    tojson chuyển dữ liệu Python thành giá trị JSON dùng được trong JavaScript.
+#} const days={{timeline|tojson}}, alerts={{distribution|tojson}};
+{#
+    Biểu đồ đường: số sự kiện theo ngày UTC.
+#} if(days.length) new Chart(document.getElementById('timeline'), {type:'line',data:{labels:days.map(x=>x.day),datasets:[{label:'Audit events',data:days.map(x=>x.n),borderColor:'#57d7cb',backgroundColor:'#57d7cb33',pointRadius:5,fill:true,tension:.3}]},options:{maintainAspectRatio:false,scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+{#
+    Biểu đồ doughnut: số cảnh báo theo ID luật.
+#} if(alerts.length) new Chart(document.getElementById('distribution'),{type:'doughnut',data:{labels:alerts.map(x=>x.rule),datasets:[{data:alerts.map(x=>x.n),backgroundColor:['#58d5c9','#e9b95e','#ef7f85','#83a8ec','#a4a1e9'],borderColor:'#142033'}]},options:{maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'right'}}}});
+}
+</script>
+{% endblock %}

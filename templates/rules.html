@@ -1,0 +1,7 @@
+{#
+    Trang luật kết hợp trạng thái enabled trong SQLite và mô tả từ detection.RULES.
+#}{% extends 'base.html' %}{% block body %}<div class="rules">{#
+    Lặp qua từng luật đã lưu.
+#}{% for r in items %}<article class="panel"><div class="toolbar"><small>{{r.id}}</small><span class="pill {{rules[r.id][1]|lower}}">{{rules[r.id][1]}}</span></div><h2>{{rules[r.id][0]}}</h2><p>{{rules[r.id][2]}}</p><p class="muted">{{rules[r.id][3]}}</p>{#
+    Nút bật/tắt gửi POST kèm CSRF đến route toggle.
+#}<form method="post" action="{{url_for('toggle',rule=r.id)}}"><input type="hidden" name="csrf" value="{{csrf}}"><button class="{{'secondary' if r.enabled else ''}}">{{'Enabled · Disable' if r.enabled else 'Disabled · Enable'}}</button></form></article>{% endfor %}</div>{% endblock %}

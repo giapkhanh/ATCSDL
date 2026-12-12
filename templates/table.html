@@ -1,0 +1,17 @@
+{#
+    Mẫu bảng dùng chung của app.table(): records là các dòng, columns là danh sách cột.
+#}{% extends 'base.html' %}{% block body %}<section class="panel">{#
+    Trang Activity có form tìm kiếm GET và nút đồng bộ POST.
+#}{% if search %}<div class="toolbar"><form method="get"><input name="q" placeholder="Search username or action" value="{{request.args.get('q','')}}"><button>Search</button></form><form method="post" action="{{url_for('refresh')}}"><input type="hidden" name="csrf" value="{{csrf}}"><button>Sync now</button></form></div>{% endif %}{#
+    Bảng tạo cột động theo tham số columns.
+#}<div class="scroll"><table><thead><tr>{% for c in columns %}<th>{{c.replace('_',' ')}}</th>{% endfor %}{% if alert %}<th>Severity / Response</th>{% endif %}</tr></thead><tbody>{#
+    Duyệt các dòng và cột từ backend.
+#}{% for r in records %}<tr>{% for c in columns %}<td>{#
+    Định dạng mã kết quả: 0 là thành công, khác 0 là lỗi.
+#}{% if c=='return_code' %}<span class="pill {{'high' if r[c] else 'ok'}}">{{'FAILED / ORA-%05d'|format(r[c]) if r[c] else 'SUCCESS'}}</span>{#
+    Nội dung SQL được đặt trong khối details để mở khi cần.
+#}{% elif c=='sql_text' and r[c] %}<details><summary>View SQL</summary><pre>{{r[c]}}</pre></details>{% else %}{{r[c] if r[c] is not none else '—'}}{% endif %}</td>{% endfor %}{#
+    Cột bổ sung dành riêng cho trang cảnh báo: mức độ và khuyến nghị.
+#}{% if alert %}<td><span class="pill {{rules[r.rule][1]|lower}}">{{rules[r.rule][1]}}</span><details><summary>{{rules[r.rule][0]}}</summary>{{rules[r.rule][3]}}</details>{#
+    Chỉ cảnh báo đang mở mới có nút Mark resolved.
+#}{% if r.status=='OPEN' %}<form method="post" action="{{url_for('resolve',aid=r.id)}}"><input type="hidden" name="csrf" value="{{csrf}}"><button class="secondary">Mark resolved</button></form>{% endif %}</td>{% endif %}</tr>{% else %}<tr><td colspan="{{columns|length+1}}">No records available.</td></tr>{% endfor %}</tbody></table></div><small>{{records|length}} records displayed</small></section>{% endblock %}

@@ -1,0 +1,7 @@
+{#
+    Trang xác thực riêng của Flask, không phải form đăng nhập Oracle.
+#}<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="{{url_for('static',filename='style.css')}}"><title>ATCSDL | Sign in</title></head><body class="login"><section class="login-box"><div class="mark">◈</div><small>ORACLE SECURITY MONITOR</small><h1>Administrator sign in</h1><p>Access the local database security console.</p>{#
+    Hiển thị thông báo đăng nhập từ backend.
+#}{% for m in get_flashed_messages() %}<div class="notice">{{m}}</div>{% endfor %}{#
+    Gửi username, password và CSRF tới route /login; backend kiểm tra mật khẩu.
+#}<form method="post"><input type="hidden" name="csrf" value="{{csrf}}"><label>Username<input name="username" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><button>Sign in →</button></form></section></body></html>

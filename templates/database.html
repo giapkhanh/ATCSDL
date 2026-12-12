@@ -1,0 +1,7 @@
+{#
+    Trang database do app.database() render; dữ liệu được truy vấn Oracle trực tiếp.
+#}{% extends 'base.html' %}{% block body %}{#
+    Hiển thị thông tin kết nối theo từng cặp key/value.
+#}<section class="panel"><h2>Connection information</h2><div class="kv">{% for k,v in details.items() %}<div><small>{{k}}</small><strong>{{v}}</strong></div>{% endfor %}</div></section>{#
+    Duyệt users, hiển thị trạng thái; link View privileges gọi route account.
+#}<section class="panel"><h2>Lab accounts</h2><table><thead><tr><th>Username</th><th>Account status</th><th>Profile</th><th>Created</th><th>Privileges</th></tr></thead><tbody>{% for u in users %}<tr><td>{{u.username}}</td><td><span class="pill {{'ok' if u.account_status=='OPEN' else 'high'}}">{{u.account_status}}</span></td><td>{{u.profile}}</td><td>{{u.created}}</td><td><a href="{{url_for('account',user=u.username)}}">View privileges →</a></td></tr>{% endfor %}</tbody></table></section>{% endblock %}

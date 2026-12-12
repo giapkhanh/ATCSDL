@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+.local.json
+login.txt
+*.sqlite3*
+
+# Local lab credentials and private/generated artifacts
+/sql/001_create_users.sql
+.env
+.env.*
+*.log
+*.csv
+*.docx
+*.pdf
+/docs/*
+!/docs/architecture/
+!/docs/architecture/*.svg
+!/docs/handover_figures/
+/docs/handover_figures/*
+!/docs/handover_figures/*.svg
+!/docs/build_handover_figures.py
+!/docs/embed_architecture.py

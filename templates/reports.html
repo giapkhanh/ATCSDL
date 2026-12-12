@@ -1,0 +1,5 @@
+{#
+    Trang báo cáo, cung cấp các link gọi route export để tải CSV.
+#}{% extends 'base.html' %}{% block body %}<section class="panel"><h2>Export security records</h2><p>Download CSV files for analysis or reporting. Timestamps in audit records are UTC.</p><div class="toolbar">{#
+    Ba tập dữ liệu xuất từ SQLite: activity, alerts, incidents.
+#}{% for k in ['activity','alerts','incidents'] %}<a class="button" href="{{url_for('export',kind=k)}}">Export {{k}} ↓</a>{% endfor %}</div></section>{% endblock %}
